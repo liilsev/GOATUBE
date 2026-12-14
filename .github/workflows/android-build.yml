@@ -65,7 +65,7 @@ jobs:
           printf 'YOUTUBE_API_KEY=%s\\n' "$YOUTUBE_API_KEY" > .env
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+        run: ./gradlew --no-daemon --no-build-cache --rerun-tasks --stacktrace assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
