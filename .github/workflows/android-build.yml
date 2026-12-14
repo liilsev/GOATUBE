@@ -59,10 +59,13 @@ jobs:
             echo "YOUTUBE_API_KEY GitHub Actions secret is missing."
             exit 1
           fi
-          # API keys are single-line values; strip accidental pasted line breaks.
-          YOUTUBE_API_KEY="${YOUTUBE_API_KEY//$'\\r'/}"
-          YOUTUBE_API_KEY="${YOUTUBE_API_KEY//$'\\n'/}"
-          printf 'YOUTUBE_API_KEY=%s\\n' "$YOUTUBE_API_KEY" > .env
+          # Strip real CR/LF characters; keep the secret out of logs.
+          YOUTUBE_API_KEY="$(printf '%s' "$YOUTUBE_API_KEY" | tr -d '\r\n')"
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "YOUTUBE_API_KEY is empty after normalization."
+            exit 1
+          fi
+          printf 'YOUTUBE_API_KEY=%s\n' "$YOUTUBE_API_KEY" > .env
 
       - name: Build debug APK
         run: ./gradlew --no-daemon --no-build-cache --rerun-tasks --stacktrace assembleDebug
