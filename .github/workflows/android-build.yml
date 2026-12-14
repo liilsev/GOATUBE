@@ -50,6 +50,17 @@ jobs:
       - name: Generate debug signing keystore
         run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Create YouTube API environment file
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        shell: bash
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "YOUTUBE_API_KEY GitHub Actions secret is missing."
+            exit 1
+          fi
+          printf 'YOUTUBE_API_KEY=%s\\n' "$YOUTUBE_API_KEY" > .env
+
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
