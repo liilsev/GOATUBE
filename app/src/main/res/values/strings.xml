@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">GOATUBE</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Search</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_library">You</string>
+
+    <string name="search_placeholder">Search GOATUBE</string>
+    <string name="api_key_missing_title">Connect GOATUBE Data Feed</string>
+    <string name="api_key_missing_subtitle">Add YOUTUBE_API_KEY in the AI Studio Secrets panel to stream live trending feeds, search results, channel stats, and comments. You can still play and download direct video streams in Offline.</string>
+    <string name="api_retry">Retry Feed</string>
+    <string name="offline_mode_banner">Offline Ready • Background Playback Active</string>
+
+    <string name="download_button">Download</string>
+    <string name="downloading_label">Downloading</string>
+    <string name="downloaded_label">Saved Offline</string>
+    <string name="delete_download">Remove</string>
+    <string name="background_play_label">Background Play</string>
+    <string name="subscribe_label">Subscribe</string>
+    <string name="subscribed_label">Subscribed</string>
+    <string name="add_stream_url">Add Stream URL</string>
+
+    <string name="watch_later_title">Watch Later</string>
+    <string name="playlists_title">Playlists</string>
+    <string name="new_playlist">New Playlist</string>
+    <string name="save_to_playlist">Save to Playlist</string>
+    <string name="play_all">Play All</string>
+
+    <string name="empty_downloads_title">Your Offline Vault is Empty</string>
+    <string name="empty_downloads_subtitle">Download supported streams or add a direct MP4/HLS video URL to watch offline and listen with the screen off.</string>
+    <string name="empty_history_title">No Watch History Yet</string>
+    <string name="empty_history_subtitle">Videos you stream or play offline will appear here for quick resume.</string>
+    <string name="empty_search_title">Discover on GOATUBE</string>
+    <string name="empty_search_subtitle">Search across GOATUBE for music, tech, podcasts, gaming, and tutorials.</string>
+    <string name="empty_playlist_title">No Videos in This Playlist</string>
+    <string name="empty_playlist_subtitle">Tap the bookmark or playlist icon on any video card to save it here.</string>
+</resources>
