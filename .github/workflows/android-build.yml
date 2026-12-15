@@ -9,6 +9,7 @@ on:
       - '**.gradle.kts'
       - '**.kt'
       - 'gradle/**'
+      - 'app/google-services.json'
       - '.github/workflows/android-build.yml'
 
 permissions:
