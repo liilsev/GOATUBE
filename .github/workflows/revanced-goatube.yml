@@ -96,13 +96,15 @@ jobs:
       - name: Apply Morphe patches for GOATUBE
         run: |
           set -euo pipefail
-          # Explicitly enable GmsCore and disable the ad-hiding patch.
-          # The normal YouTube ad experience is retained.
+          # Apply GOATUBE branding plus Morphe glass UI patches and the dark theme.
+          # Explicitly retain GmsCore sign-in and the normal YouTube ad experience.
           java -jar work/morphe-desktop.jar patch \
             --patches work/patches.mpp \
             --enable "GmsCore support" \
             --enable "Custom branding" \
             --enable "Change header" \
+            --enable "Glass menus" \
+            --enable "Glass thumbnail badges" \
             --enable "Theme" \
             --disable "Hide ads" \
             -O "customName=GOATUBE" \
