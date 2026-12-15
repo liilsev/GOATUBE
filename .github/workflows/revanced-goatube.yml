@@ -59,20 +59,14 @@ jobs:
             https://github.com/ReVanced/revanced-cli/releases/download/v6.0.0/revanced-cli-6.0.0-all.jar \
             --output work/revanced-cli.jar
 
-      - name: Download official ReVanced patches from the project mirror
+      - name: Download official ReVanced patch bundle
         run: |
           set -euo pipefail
-          RELEASE_JSON="$(curl --fail --location --retry 3 \
-            https://gitlab.com/api/v4/projects/revanced%2Frevanced-patches/releases/permalink/latest)"
-          PATCH_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '[.assets.links[] | select(.name | endswith(".rvp"))][0].direct_asset_url // empty')"
-          if [ -z "$PATCH_URL" ]; then
-            echo "::error::Could not find an official .rvp release asset in the ReVanced GitLab mirror."
-            printf '%s\n' "$RELEASE_JSON" | jq -r '.name, .tag_name, (.assets.links[]?.name)'
-            exit 1
-          fi
-          echo "Using official ReVanced patches release: $(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
-          curl --fail --location --retry 3 "$PATCH_URL" --output work/patches.rvp
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 300 \
+            https://api.revanced.app/v5/patches.rvp \
+            --output work/patches.rvp
           test -s work/patches.rvp
+          echo "Downloaded official ReVanced patch bundle: $(du -h work/patches.rvp | cut -f1)"
 
       - name: Verify input and inspect compatible patches
         run: |
