@@ -29,6 +29,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK build tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager --install "build-tools;35.0.0"
+
+      - name: Add Android build tools to PATH
+        run: echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
       - name: Download YouTube 20.40.45 APK
         env:
           APK_URL: ${{ inputs.apk_url }}
