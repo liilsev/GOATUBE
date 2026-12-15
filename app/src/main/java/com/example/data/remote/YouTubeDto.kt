@@ -208,3 +208,132 @@ data class InnerTubeFormatItem(
     val height: Int? = null,
     val bitrate: Long? = null
 )
+
+
+// OAuth-backed YouTube account and creator API models.
+@JsonClass(generateAdapter = true)
+data class YouTubeSubscriptionsResponse(
+    val items: List<YouTubeSubscriptionDto> = emptyList(),
+    val nextPageToken: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubeSubscriptionDto(
+    val id: String = "",
+    val snippet: YouTubeSubscriptionSnippetDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubeSubscriptionSnippetDto(
+    val title: String = "",
+    val description: String = "",
+    val resourceId: YouTubeResourceIdDto? = null,
+    val thumbnails: ThumbnailsDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubeResourceIdDto(
+    val kind: String? = null,
+    val channelId: String? = null,
+    val videoId: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistsResponse(
+    val items: List<YouTubePlaylistDto> = emptyList(),
+    val nextPageToken: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistDto(
+    val id: String = "",
+    val snippet: YouTubePlaylistSnippetDto? = null,
+    val status: YouTubePlaylistStatusDto? = null,
+    val contentDetails: YouTubePlaylistContentDetailsDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistSnippetDto(
+    val title: String = "",
+    val description: String = "",
+    val thumbnails: ThumbnailsDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistStatusDto(
+    val privacyStatus: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistContentDetailsDto(
+    val itemCount: Int = 0
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistItemsResponse(
+    val items: List<YouTubePlaylistItemDto> = emptyList(),
+    val nextPageToken: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistItemDto(
+    val id: String = "",
+    val snippet: YouTubePlaylistItemSnippetDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class YouTubePlaylistItemSnippetDto(
+    val title: String = "",
+    val playlistId: String = "",
+    val resourceId: YouTubeResourceIdDto? = null,
+    val thumbnails: ThumbnailsDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PlaylistInsertRequest(
+    val snippet: PlaylistInsertSnippet,
+    val status: PlaylistInsertStatus
+)
+
+@JsonClass(generateAdapter = true)
+data class PlaylistInsertSnippet(
+    val title: String,
+    val description: String = ""
+)
+
+@JsonClass(generateAdapter = true)
+data class PlaylistInsertStatus(
+    val privacyStatus: String = "private"
+)
+
+@JsonClass(generateAdapter = true)
+data class PlaylistItemInsertRequest(
+    val snippet: PlaylistItemInsertSnippet
+)
+
+@JsonClass(generateAdapter = true)
+data class PlaylistItemInsertSnippet(
+    val playlistId: String,
+    val resourceId: YouTubeResourceIdDto
+)
+
+@JsonClass(generateAdapter = true)
+data class CommentThreadInsertRequest(
+    val snippet: CommentThreadInsertSnippet
+)
+
+@JsonClass(generateAdapter = true)
+data class CommentThreadInsertSnippet(
+    val videoId: String,
+    val topLevelComment: CommentInsertDto
+)
+
+@JsonClass(generateAdapter = true)
+data class CommentInsertDto(
+    val snippet: CommentInsertSnippet
+)
+
+@JsonClass(generateAdapter = true)
+data class CommentInsertSnippet(
+    val textOriginal: String
+)
