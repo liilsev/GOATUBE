@@ -1,0 +1,107 @@
+name: Build GOATUBE ReVanced APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: Direct URL to the official YouTube APK (single APK, not APKS/APKM)
+        required: true
+        type: string
+        default: "https://dw23.malavida.com/dwn/21ace5ac53a3e2bd187b13f6d29c10137f15f603711f81b70db63abd1f50f0ef/com.google.android.youtube-21.50.522.apk"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goatube-revanced-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout GOATUBE build configuration
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download YouTube base APK
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p work output
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36" \
+            "$APK_URL" --output work/youtube-base.apk
+          test -s work/youtube-base.apk
+          file work/youtube-base.apk
+          if ! unzip -t work/youtube-base.apk >/dev/null; then
+            echo "::error::The supplied URL did not return a valid single APK. It may be expired, blocked, or an HTML page."
+            exit 1
+          fi
+          echo "Downloaded APK size: $(du -h work/youtube-base.apk | cut -f1)"
+
+      - name: Download official ReVanced CLI
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/ReVanced/revanced-cli/releases/download/v6.0.0/revanced-cli-6.0.0-all.jar \
+            --output work/revanced-cli.jar
+
+      - name: Download official ReVanced patches from the project mirror
+        run: |
+          set -euo pipefail
+          RELEASE_JSON="$(curl --fail --location --retry 3 \
+            https://gitlab.com/api/v4/projects/revanced%2Frevanced-patches/releases/permalink/latest)"
+          PATCH_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '[.assets.links[] | select(.name | endswith(".rvp"))][0].direct_asset_url // empty')"
+          if [ -z "$PATCH_URL" ]; then
+            echo "::error::Could not find an official .rvp release asset in the ReVanced GitLab mirror."
+            printf '%s\n' "$RELEASE_JSON" | jq -r '.name, .tag_name, (.assets.links[]?.name)'
+            exit 1
+          fi
+          echo "Using official ReVanced patches release: $(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
+          curl --fail --location --retry 3 "$PATCH_URL" --output work/patches.rvp
+          test -s work/patches.rvp
+
+      - name: Verify input and inspect compatible patches
+        run: |
+          set -euo pipefail
+          unzip -p work/youtube-base.apk AndroidManifest.xml >/dev/null
+          java -jar work/revanced-cli.jar list-patches --packages --versions --options -bp work/patches.rvp | tee work/available-patches.txt
+          if ! grep -q "com.google.android.youtube" work/available-patches.txt; then
+            echo "::error::This ReVanced patch bundle does not list the YouTube package."
+            exit 1
+          fi
+
+      - name: Apply GOATUBE baseline patch set
+        run: |
+          set -euo pipefail
+          # Start with the supported GmsCore integration only. No ad-removal patches are enabled.
+          java -jar work/revanced-cli.jar patch -bp work/patches.rvp \
+            --exclusive -e "GmsCore support" \
+            --out output/GOATUBE-ReVanced-unsigned.apk \
+            work/youtube-base.apk
+
+      - name: Verify patched APK
+        run: |
+          set -euo pipefail
+          test -s output/GOATUBE-ReVanced-unsigned.apk
+          unzip -t output/GOATUBE-ReVanced-unsigned.apk >/dev/null
+          sha256sum output/GOATUBE-ReVanced-unsigned.apk | tee output/SHA256SUMS.txt
+          ls -lh output/GOATUBE-ReVanced-unsigned.apk
+
+      - name: Upload patched GOATUBE APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOATUBE-ReVanced-APK
+          path: |
+            output/GOATUBE-ReVanced-unsigned.apk
+            output/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
