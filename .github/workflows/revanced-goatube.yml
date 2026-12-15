@@ -1,10 +1,10 @@
-name: Build GOATUBE ReVanced APK
+name: Build GOATUBE APK
 
 on:
   workflow_dispatch:
     inputs:
       apk_url:
-        description: Direct URL to the official YouTube 20.40.45 APK (single APK, not APKS/APKM)
+        description: Direct URL to official YouTube 21.49.128 APK (single APK, not APKS/APKM)
         required: true
         type: string
 
@@ -12,22 +12,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: goatube-revanced-${{ github.ref }}
+  group: goatube-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   patch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout GOATUBE build configuration
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Android SDK build tools
         uses: android-actions/setup-android@v3
@@ -38,7 +38,7 @@ jobs:
       - name: Add Android build tools to PATH
         run: echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
 
-      - name: Download YouTube 20.40.45 APK
+      - name: Download YouTube APK
         env:
           APK_URL: ${{ inputs.apk_url }}
         run: |
@@ -51,68 +51,66 @@ jobs:
           unzip -t work/youtube-base.apk >/dev/null
           echo "Downloaded APK size: $(du -h work/youtube-base.apk | cut -f1)"
 
-      - name: Download official ReVanced CLI
+      - name: Download Morphe Desktop patcher
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
-            https://github.com/ReVanced/revanced-cli/releases/download/v6.0.0/revanced-cli-6.0.0-all.jar \
-            --output work/revanced-cli.jar
-          test -s work/revanced-cli.jar
+            https://github.com/MorpheApp/morphe-desktop/releases/download/v2.7.0/morphe-desktop-2.7.0-all.jar \
+            --output work/morphe-desktop.jar
+          test -s work/morphe-desktop.jar
 
-      - name: Download official ReVanced patch bundle
+      - name: Download Morphe experimental patch bundle
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 300 \
-            https://api.revanced.app/v5/patches.rvp \
-            --output work/patches.rvp
-          test -s work/patches.rvp
+          curl --fail --location --retry 3 \
+            https://github.com/MorpheApp/morphe-patches/releases/download/v2.6.1-dev.1/patches-2.6.1-dev.1.mpp \
+            --output work/patches.mpp
+          test -s work/patches.mpp
 
-      - name: Verify base APK identity and supported patch set
+      - name: Verify base APK and patch compatibility
         run: |
           set -euo pipefail
-          java -jar work/revanced-cli.jar list-patches --packages --versions --options -bp work/patches.rvp | tee work/available-patches.txt
-          # Reject the wrong APK, beta/secondary builds, or any version other than the known compatible target.
           aapt dump badging work/youtube-base.apk > work/base-badging.txt
           grep -q "package: name='com.google.android.youtube'" work/base-badging.txt
-          grep -q "versionName='20.40.45'" work/base-badging.txt
+          grep -q "versionName='21.49.128'" work/base-badging.txt
+          java -jar work/morphe-desktop.jar list-patches -p work/patches.mpp --packages --versions --options | tee work/available-patches.txt
           grep -q "GmsCore support" work/available-patches.txt
-          grep -q "20.40.45" work/available-patches.txt
+          grep -q "21.49.128" work/available-patches.txt
 
-      - name: Apply default compatible ReVanced patches
+      - name: Apply Morphe patches for GOATUBE
         run: |
           set -euo pipefail
-          # Apply the bundle's default compatible patches, including GmsCore support.
-          # Explicitly retain YouTube's normal ad experience; no ad-removal patches.
-          set -o pipefail
-          java -jar work/revanced-cli.jar patch -bp work/patches.rvp \
+          # Explicitly enable GmsCore and disable the ad-hiding patch.
+          # The normal YouTube ad experience is retained.
+          java -jar work/morphe-desktop.jar patch \
+            -p work/patches.mpp \
+            -e "GmsCore support" \
             -d "Hide ads" \
-            -d "Video ads" \
-            --out output/GOATUBE-ReVanced.apk \
+            -o output/GOATUBE.apk \
             work/youtube-base.apk 2>&1 | tee work/patch.log
           grep -F '"GmsCore support" succeeded' work/patch.log
-          if grep -E '"(Hide ads|Video ads)" succeeded' work/patch.log; then
-            echo "::error::An excluded ad-removal patch was applied."
+          if grep -F '"Hide ads" succeeded' work/patch.log; then
+            echo "::error::The ad-hiding patch was applied unexpectedly."
             exit 1
           fi
-          grep -E '"[^"]+" succeeded' work/patch.log | tee work/applied-patches.txt
-          test "$(wc -l < work/applied-patches.txt)" -ge 5
+          test -s output/GOATUBE.apk
 
-      - name: Verify final APK
+      - name: Verify final GOATUBE APK
         run: |
           set -euo pipefail
-          test -s output/GOATUBE-ReVanced.apk
-          unzip -t output/GOATUBE-ReVanced.apk >/dev/null
-          aapt dump badging output/GOATUBE-ReVanced.apk > work/output-badging.txt
+          unzip -t output/GOATUBE.apk >/dev/null
+          aapt dump badging output/GOATUBE.apk > work/output-badging.txt
           grep -q "package: name='app.revanced.android.youtube'" work/output-badging.txt
-          sha256sum output/GOATUBE-ReVanced.apk | tee output/SHA256SUMS.txt
-          ls -lh output/GOATUBE-ReVanced.apk
+          grep -q "versionName='21.49.128'" work/output-badging.txt
+          sha256sum output/GOATUBE.apk | tee output/SHA256SUMS.txt
+          ls -lh output/GOATUBE.apk
 
-      - name: Upload patched GOATUBE APK
+      - name: Upload verified GOATUBE APK
         uses: actions/upload-artifact@v4
         with:
-          name: GOATUBE-Full-ReVanced-APK
+          name: GOATUBE-21.49.128-Experimental
           path: |
-            output/GOATUBE-ReVanced.apk
+            output/GOATUBE.apk
             output/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
