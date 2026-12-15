@@ -104,3 +104,5 @@ jobs:
             output/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+
+# Re-run after correcting the official patch bundle endpoint.
