@@ -73,9 +73,10 @@ jobs:
           aapt dump badging work/youtube-base.apk > work/base-badging.txt
           grep -q "package: name='com.google.android.youtube'" work/base-badging.txt
           grep -q "versionName='21.49.128'" work/base-badging.txt
-          java -jar work/morphe-desktop.jar list-patches -p work/patches.mpp --packages --versions --options | tee work/available-patches.txt
-          grep -q "GmsCore support" work/available-patches.txt
-          grep -q "21.49.128" work/available-patches.txt
+          java -jar work/morphe-desktop.jar list-patches --patches work/patches.mpp --with-packages --with-versions --with-options | tee work/available-patches.txt
+          grep -Fq "GmsCore support" work/available-patches.txt
+          java -jar work/morphe-desktop.jar list-versions --patches work/patches.mpp --filter-package-names com.google.android.youtube --include-experimental | tee work/youtube-versions.txt
+          grep -Fq "21.49.128" work/youtube-versions.txt
 
       - name: Apply Morphe patches for GOATUBE
         run: |
@@ -83,14 +84,14 @@ jobs:
           # Explicitly enable GmsCore and disable the ad-hiding patch.
           # The normal YouTube ad experience is retained.
           java -jar work/morphe-desktop.jar patch \
-            -p work/patches.mpp \
-            -e "GmsCore support" \
-            -d "Hide ads" \
-            -o output/GOATUBE.apk \
+            --patches work/patches.mpp \
+            --exclusive \
+            --enable "GmsCore support" \
+            --out output/GOATUBE.apk \
             work/youtube-base.apk 2>&1 | tee work/patch.log
           grep -F '"GmsCore support" succeeded' work/patch.log
-          if grep -F '"Hide ads" succeeded' work/patch.log; then
-            echo "::error::The ad-hiding patch was applied unexpectedly."
+          if grep -Ei '"(Hide ads|Remove ads|Ad removal)[^"]*" succeeded' work/patch.log; then
+            echo "::error::An ad-removal patch was applied unexpectedly."
             exit 1
           fi
           test -s output/GOATUBE.apk
