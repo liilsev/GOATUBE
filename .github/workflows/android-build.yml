@@ -54,25 +54,19 @@ jobs:
         shell: bash
         env:
           KEYSTORE_B64: ${{ secrets.GOATUBE_DEBUG_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.GOATUBE_STORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ]; then
+          if [ -n "$KEYSTORE_B64" ]; then
             printf '%s' "$KEYSTORE_B64" | base64 --decode > debug.keystore
             echo "Using the persistent GOATUBE signing key."
             echo "generated=false" >> "$GITHUB_OUTPUT"
           else
-            STORE_PASSWORD="$(openssl rand -hex 24)"
-            keytool -genkeypair -v -keystore debug.keystore -storepass "$STORE_PASSWORD" -alias goatube -keypass "$STORE_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=GOATUBE,O=GOATUBE,C=TN"
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=GOATUBE,O=GOATUBE,C=TN"
             mkdir -p signing-setup
             base64 -w 0 debug.keystore > signing-setup/GOATUBE_DEBUG_KEYSTORE_BASE64.txt
-            printf '%s' "$STORE_PASSWORD" > signing-setup/GOATUBE_STORE_PASSWORD.txt
-            keytool -list -v -keystore debug.keystore -alias goatube -storepass "$STORE_PASSWORD" > signing-setup/GOATUBE_CERTIFICATE_FINGERPRINTS.txt
-            echo "First-time signing key generated. Save the two secret values from the setup artifact into GitHub Actions secrets before the next build."
+            keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android > signing-setup/GOATUBE_CERTIFICATE_FINGERPRINTS.txt
+            echo "First-time debug key generated. Add the base64 file as the GOATUBE_DEBUG_KEYSTORE_BASE64 GitHub Actions secret."
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
-          mkdir -p "$HOME/.android"
-          cp debug.keystore "$HOME/.android/debug.keystore"
-          echo "store_password=$STORE_PASSWORD" >> "$GITHUB_OUTPUT"
 
       - name: Upload one-time signing setup
         if: ${{ steps.signing.outputs.generated == 'true' }}
@@ -80,14 +74,11 @@ jobs:
         with:
           name: GOATUBE-signing-setup
           path: signing-setup/*
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 7
 
       - name: Show signing certificate fingerprints
-        shell: bash
-        env:
-          STORE_PASSWORD: ${{ steps.signing.outputs.store_password }}
-        run: keytool -list -v -keystore debug.keystore -alias goatube -storepass "$STORE_PASSWORD"
+        run: keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android
 
       - name: Create YouTube API environment file
         env:
