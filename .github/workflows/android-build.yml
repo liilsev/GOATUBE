@@ -55,9 +55,6 @@ jobs:
       - name: Generate debug signing keystore
         run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Print Android signing fingerprints
-        run: ./gradlew --no-daemon :app:signingReport
-
       - name: Create YouTube API environment file
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
