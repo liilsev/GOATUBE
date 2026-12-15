@@ -1,6 +1,9 @@
 name: Build GOATUBE ReVanced APK
 
 on:
+  push:
+    branches: [goatube-2.0-liquid-glass]
+    paths: ['.github/workflows/revanced-goatube.yml']
   workflow_dispatch:
     inputs:
       apk_url:
