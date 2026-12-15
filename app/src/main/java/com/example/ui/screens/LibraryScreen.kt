@@ -94,6 +94,13 @@ fun LibraryScreen(
     onOpenHistoryVideo: (WatchHistoryEntity) -> Unit,
     onUnsubscribeChannel: (String) -> Unit,
     onClearHistory: () -> Unit,
+    accountName: String?,
+    accountEmail: String?,
+    accountPhotoUrl: String?,
+    accountLoading: Boolean,
+    accountError: String?,
+    onGoogleSignIn: () -> Unit,
+    onGoogleSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (selectedPlaylistDetail != null) {
