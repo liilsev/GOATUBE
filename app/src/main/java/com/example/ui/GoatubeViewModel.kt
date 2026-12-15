@@ -33,7 +33,15 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.math.abs
 
-data class GoogleAccountUiState(\n    val displayName: String? = null,\n    val email: String? = null,\n    val photoUrl: String? = null,\n    val loading: Boolean = false,\n    val error: String? = null\n)\n\nsealed interface FeedUiState {
+data class GoogleAccountUiState(
+    val displayName: String? = null,
+    val email: String? = null,
+    val photoUrl: String? = null,
+    val loading: Boolean = false,
+    val error: String? = null
+)
+
+sealed interface FeedUiState {
     data object Loading : FeedUiState
     data object MissingApiKey : FeedUiState
     data class Error(val message: String) : FeedUiState
@@ -76,7 +84,30 @@ class GoatubeViewModel(
     private val container: AppContainer
 ) : ViewModel() {
 
-    private val _googleAccount = MutableStateFlow(\n        FirebaseAuth.getInstance().currentUser?.let {\n            GoogleAccountUiState(it.displayName, it.email, it.photoUrl?.toString())\n        } ?: GoogleAccountUiState()\n    )\n    val googleAccount: StateFlow<GoogleAccountUiState> = _googleAccount.asStateFlow()\n\n    fun setGoogleAccount(name: String?, email: String?, photoUrl: String?) {\n        _googleAccount.value = GoogleAccountUiState(name, email, photoUrl)\n    }\n\n    fun setGoogleAccountLoading(loading: Boolean) {\n        _googleAccount.update { it.copy(loading = loading, error = null) }\n    }\n\n    fun setGoogleAccountError(message: String?) {\n        _googleAccount.update { it.copy(loading = false, error = message) }\n    }\n\n    fun clearGoogleAccount() {\n        _googleAccount.value = GoogleAccountUiState()\n    }\n\n    private val youTubeRepository = container.youTubeRepository
+    private val _googleAccount = MutableStateFlow(
+        FirebaseAuth.getInstance().currentUser?.let {
+            GoogleAccountUiState(it.displayName, it.email, it.photoUrl?.toString())
+        } ?: GoogleAccountUiState()
+    )
+    val googleAccount: StateFlow<GoogleAccountUiState> = _googleAccount.asStateFlow()
+
+    fun setGoogleAccount(name: String?, email: String?, photoUrl: String?) {
+        _googleAccount.value = GoogleAccountUiState(name, email, photoUrl)
+    }
+
+    fun setGoogleAccountLoading(loading: Boolean) {
+        _googleAccount.update { it.copy(loading = loading, error = null) }
+    }
+
+    fun setGoogleAccountError(message: String?) {
+        _googleAccount.update { it.copy(loading = false, error = message) }
+    }
+
+    fun clearGoogleAccount() {
+        _googleAccount.value = GoogleAccountUiState()
+    }
+
+    private val youTubeRepository = container.youTubeRepository
     private val downloadManager = container.offlineDownloadManager
     private val database = container.database
     private val playlistDao = database.playlistDao()
