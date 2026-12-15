@@ -1,11 +1,14 @@
 name: Build GOATUBE APK
 
 on:
+  push:
+    branches:
+      - goatube-2.0-liquid-glass
   workflow_dispatch:
     inputs:
       apk_url:
         description: Direct URL to official YouTube 21.49.128 APK (single APK, not APKS/APKM)
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -44,7 +47,7 @@ jobs:
 
       - name: Download YouTube APK
         env:
-          APK_URL: ${{ inputs.apk_url }}
+          APK_URL: ${{ inputs.apk_url || 'https://dw.uptodown.net/dwn/g7exKAz0SoZ1brpJkPYM4irhImpbyJ-UgeGAx35ICGX-boxPFwMomOb_dBqHifImOFQX8hmvSuDV7agFICwwAqKDkr7obeSQyvaf4axP4OfgBRITejzhgCe0orQlq1Ap/Q-STttM2DTqtSO3mv3qnaSsGG_qy2qWiM_sMr71ZtxA8rjjAaYqSc3ib4aaw0WxIYCSn5Lp7o5VW5z0oEMSJywVb20G8cdkegXpd5pArgMtqnZh_ihhxA4hIa0i6EUag/5Z7T6ln8ApiBq1aHn_-2709Ry_R--iSoxOygBdq7T5X1LmLnf_Os4q3qyIEIIIul3-2Ns-4yKcC_c7O1B5fe541eZjRtILKEqcqtfsipq7s-ehrKAOYoenXP1yYFgi-0/mLT2DtpnJ1uLxCja1rYPjg==/youtube-21-49-128.apk' }}
         run: |
           set -euo pipefail
           mkdir -p work output
@@ -71,6 +74,14 @@ jobs:
             --output work/patches.mpp
           test -s work/patches.mpp
 
+      - name: Generate GOATUBE visual branding
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet Pillow
+          python3 scripts/create-goatube-branding.py
+          test -d work/branding/icon/mipmap-xxxhdpi
+          test -f work/branding/header/drawable-xxxhdpi/morphe_header_custom_dark.png
+
       - name: Verify base APK and patch compatibility
         run: |
           set -euo pipefail
@@ -90,7 +101,16 @@ jobs:
           java -jar work/morphe-desktop.jar patch \
             --patches work/patches.mpp \
             --enable "GmsCore support" \
+            --enable "Custom branding" \
+            --enable "Change header" \
+            --enable "Theme" \
             --disable "Hide ads" \
+            -O "customName=GOATUBE" \
+            -O "customIcon=work/branding/icon" \
+            -O "appIcon=custom" \
+            -O "custom=work/branding/header" \
+            -O "darkThemeColor=#080B14" \
+            -O "lightThemeColor=#F3F5FA" \
             --out output/GOATUBE.apk \
             work/youtube-base.apk 2>&1 | tee work/patch.log
           grep -F 'INFO: Applied: GmsCore support' work/patch.log
