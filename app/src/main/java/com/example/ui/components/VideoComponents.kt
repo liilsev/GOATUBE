@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +54,7 @@ import coil.compose.AsyncImage
 import com.example.data.model.VideoItem
 import com.example.data.repository.YouTubeRepository
 import com.example.ui.theme.ObsidianBg
+import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianSurfaceContainer
 import com.example.ui.theme.ObsidianSurfaceHigh
 import com.example.ui.theme.SpaceGroteskFontFamily
@@ -72,7 +74,9 @@ fun GoatubeTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(ObsidianBg)
+            .clip(RoundedCornerShape(18.dp))
+            .background(ObsidianSurface)
+            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp))
             .height(52.dp)
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
