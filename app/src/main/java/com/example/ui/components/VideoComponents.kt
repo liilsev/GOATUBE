@@ -176,7 +176,9 @@ fun VideoCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ObsidianBg)
+            .clip(RoundedCornerShape(20.dp))
+            .background(ObsidianSurface)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .testTag("video_card_${video.id}")
     ) {
