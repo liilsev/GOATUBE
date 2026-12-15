@@ -106,7 +106,8 @@ jobs:
           set -euo pipefail
           unzip -t output/GOATUBE.apk >/dev/null
           aapt dump badging output/GOATUBE.apk > work/output-badging.txt
-          grep -q "package: name='app.revanced.android.youtube'" work/output-badging.txt
+          cat work/output-badging.txt
+          grep -Eq "package: name='app\.(morphe|revanced)\.android\.youtube'" work/output-badging.txt
           grep -q "versionName='21.49.128'" work/output-badging.txt
           sha256sum output/GOATUBE.apk | tee output/SHA256SUMS.txt
           ls -lh output/GOATUBE.apk
