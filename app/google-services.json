@@ -12,6 +12,20 @@
           "package_name": "com.goatube.app"
         }
       },
+      "oauth_client": [
+        {
+          "client_id": "317382280075-h690d8o7rumlob7pqe6hugjlound8fmc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.goatube.app",
+            "certificate_hash": "441b197a08a2e42fd60a9949ebea251d422908e5"
+          }
+        },
+        {
+          "client_id": "317382280075-8qip63o7bh1vkjhmrqm0blfa5darbp8d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAS1adSjGziwSiDc6HSRPPWcMxT1vgqEHY"
@@ -19,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "317382280075-8qip63o7bh1vkjhmrqm0blfa5darbp8d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
