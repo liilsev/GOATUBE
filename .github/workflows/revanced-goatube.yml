@@ -85,8 +85,8 @@ jobs:
           # The normal YouTube ad experience is retained.
           java -jar work/morphe-desktop.jar patch \
             --patches work/patches.mpp \
-            --exclusive \
             --enable "GmsCore support" \
+            --disable "Hide ads" \
             --out output/GOATUBE.apk \
             work/youtube-base.apk 2>&1 | tee work/patch.log
           grep -F '"GmsCore support" succeeded' work/patch.log
