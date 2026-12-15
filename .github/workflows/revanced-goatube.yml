@@ -29,11 +29,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK build tools
-        uses: android-actions/setup-android@v3
-
       - name: Install Android build tools
-        run: sdkmanager --install "build-tools;35.0.0"
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --install "platform-tools" "build-tools;35.0.0"
 
       - name: Add Android build tools to PATH
         run: echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
@@ -89,8 +93,9 @@ jobs:
             --disable "Hide ads" \
             --out output/GOATUBE.apk \
             work/youtube-base.apk 2>&1 | tee work/patch.log
-          grep -F '"GmsCore support" succeeded' work/patch.log
-          if grep -Ei '"(Hide ads|Remove ads|Ad removal)[^"]*" succeeded' work/patch.log; then
+          grep -F 'INFO: Applied: GmsCore support' work/patch.log
+          grep -F 'INFO: Skipping disabled: Hide ads' work/patch.log
+          if grep -Ei 'INFO: Applied: (Hide ads|Remove ads|Ad removal)' work/patch.log; then
             echo "::error::An ad-removal patch was applied unexpectedly."
             exit 1
           fi
