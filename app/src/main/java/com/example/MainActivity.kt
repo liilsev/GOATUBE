@@ -17,8 +17,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DownloadForOffline
@@ -47,6 +52,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -55,6 +61,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -234,46 +245,70 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                 onDismiss = viewModel::dismissPlayer
                             )
                         }
-                        HorizontalDivider(color = YtDivider, thickness = 0.5.dp)
-                        NavigationBar(
-                            containerColor = ObsidianBg,
-                            tonalElevation = 0.dp
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .clip(RoundedCornerShape(30.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xE62B303A), Color(0xD9161920))
+                                    )
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    brush = Brush.linearGradient(
+                                        listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.05f))
+                                    ),
+                                    shape = RoundedCornerShape(30.dp)
+                                )
+                                .padding(horizontal = 7.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
                             GoatubeDestination.entries.forEach { dest ->
                                 val selected = currentRoute == dest.route
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateTo(dest.route) },
-                                    icon = {
-                                        val icon = if (selected) dest.selectedIcon else dest.unselectedIcon
-                                        if (dest == GoatubeDestination.DOWNLOADS && activeDownloadCount > 0) {
-                                            BadgedBox(badge = {
-                                                Badge(containerColor = CrimsonPrimary) {
-                                                    Text("$activeDownloadCount")
-                                                }
-                                            }) {
-                                                Icon(icon, contentDescription = stringResource(dest.labelRes))
-                                            }
-                                        } else {
-                                            Icon(icon, contentDescription = stringResource(dest.labelRes))
-                                        }
-                                    },
-                                    label = {
-                                        Text(
-                                            text = stringResource(dest.labelRes),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            maxLines = 1
+                                val icon = if (selected) dest.selectedIcon else dest.unselectedIcon
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(22.dp))
+                                        .clickable { navigateTo(dest.route) }
+                                        .testTag("nav_${dest.route}")
+                                        .padding(vertical = 3.dp),
+                                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(
+                                                if (selected) Color(0x55FF2448) else Color.Transparent
+                                            )
+                                            .padding(horizontal = 17.dp, vertical = 5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = stringResource(dest.labelRes),
+                                            tint = if (selected) Color.White else Color(0xFFB9BEC9),
+                                            modifier = Modifier.size(21.dp)
                                         )
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = TextPrimary,
-                                        selectedTextColor = TextPrimary,
-                                        indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                        unselectedIconColor = TextPrimary.copy(alpha = 0.85f),
-                                        unselectedTextColor = TextSecondary
-                                    ),
-                                    modifier = Modifier.testTag("nav_${dest.route}")
-                                )
+                                        if (dest == GoatubeDestination.DOWNLOADS && activeDownloadCount > 0) {
+                                            Badge(
+                                                modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd),
+                                                containerColor = CrimsonPrimary
+                                            ) { Text("$activeDownloadCount") }
+                                        }
+                                    }
+                                    Text(
+                                        text = stringResource(dest.labelRes),
+                                        color = if (selected) Color.White else Color(0xFFADB2BE),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
