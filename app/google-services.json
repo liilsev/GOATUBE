@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "317382280075",
+    "project_id": "goatube-dda1f",
+    "storage_bucket": "goatube-dda1f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:317382280075:android:03b66f285dc4f65605258e",
+        "android_client_info": {
+          "package_name": "com.goatube.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyAS1adSjGziwSiDc6HSRPPWcMxT1vgqEHY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
