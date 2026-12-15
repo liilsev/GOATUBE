@@ -142,6 +142,99 @@ class YouTubeRepository(
         }
     }
 
+    // Signed-in YouTube account data. These calls require the matching user-granted OAuth scope.
+    suspend fun fetchAccountChannel(accessToken: String): YouTubeChannelDto? =
+        withContext(Dispatchers.IO) {
+            apiService.getMyChannel("Bearer $accessToken").items.firstOrNull()
+        }
+
+    suspend fun fetchAccountSubscriptions(
+        accessToken: String,
+        pageToken: String? = null
+    ): YouTubeSubscriptionsResponse = withContext(Dispatchers.IO) {
+        apiService.getMySubscriptions("Bearer $accessToken", pageToken = pageToken)
+    }
+
+    suspend fun fetchAccountPlaylists(
+        accessToken: String,
+        pageToken: String? = null
+    ): YouTubePlaylistsResponse = withContext(Dispatchers.IO) {
+        apiService.getMyPlaylists("Bearer $accessToken", pageToken = pageToken)
+    }
+
+    suspend fun fetchAccountPlaylistItems(
+        accessToken: String,
+        playlistId: String,
+        pageToken: String? = null
+    ): YouTubePlaylistItemsResponse = withContext(Dispatchers.IO) {
+        apiService.getPlaylistItems(
+            authorization = "Bearer $accessToken",
+            playlistId = playlistId,
+            pageToken = pageToken
+        )
+    }
+
+    suspend fun createAccountPlaylist(
+        accessToken: String,
+        title: String,
+        description: String,
+        privacyStatus: String = "private"
+    ): YouTubePlaylistDto = withContext(Dispatchers.IO) {
+        apiService.createPlaylist(
+            authorization = "Bearer $accessToken",
+            request = PlaylistInsertRequest(
+                snippet = PlaylistInsertSnippet(title = title, description = description),
+                status = PlaylistInsertStatus(privacyStatus = privacyStatus)
+            )
+        )
+    }
+
+    suspend fun addVideoToAccountPlaylist(
+        accessToken: String,
+        playlistId: String,
+        videoId: String
+    ): YouTubePlaylistItemDto = withContext(Dispatchers.IO) {
+        apiService.addVideoToPlaylist(
+            authorization = "Bearer $accessToken",
+            request = PlaylistItemInsertRequest(
+                snippet = PlaylistItemInsertSnippet(
+                    playlistId = playlistId,
+                    resourceId = YouTubeResourceIdDto(kind = "youtube#video", videoId = videoId)
+                )
+            )
+        )
+    }
+
+    suspend fun rateAccountVideo(
+        accessToken: String,
+        videoId: String,
+        liked: Boolean
+    ) = withContext(Dispatchers.IO) {
+        apiService.rateVideo(
+            authorization = "Bearer $accessToken",
+            videoId = videoId,
+            rating = if (liked) "like" else "none"
+        )
+    }
+
+    suspend fun commentOnAccountVideo(
+        accessToken: String,
+        videoId: String,
+        text: String
+    ): CommentThreadDto = withContext(Dispatchers.IO) {
+        apiService.addComment(
+            authorization = "Bearer $accessToken",
+            request = CommentThreadInsertRequest(
+                snippet = CommentThreadInsertSnippet(
+                    videoId = videoId,
+                    topLevelComment = CommentInsertDto(
+                        snippet = CommentInsertSnippet(textOriginal = text)
+                    )
+                )
+            )
+        )
+    }
+
     suspend fun resolveStream(videoId: String): ResolvedStream? =
         streamResolver.resolveForVideo(videoId)
 
