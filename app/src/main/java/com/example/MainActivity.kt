@@ -463,7 +463,10 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
 
                                                     val request = AuthorizationRequest.builder()
                                                         .setRequestedScopes(
-                                                            listOf(Scope("https://www.googleapis.com/auth/youtube.readonly"))
+                                                            listOf(
+                                                                Scope("https://www.googleapis.com/auth/youtube.readonly"),
+                                                                Scope("https://www.googleapis.com/auth/youtube.force-ssl")
+                                                            )
                                                         )
                                                         .build()
                                                     Identity.getAuthorizationClient(activity)
