@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -52,6 +53,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -70,7 +72,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.model.DownloadStatus
+import com.example.auth.GoogleAccountAuth
 import com.example.ui.GoatubeViewModel
+import kotlinx.coroutines.launch
 import com.example.ui.components.GoatubeTopBar
 import com.example.ui.components.MiniPlayerBar
 import com.example.ui.components.SaveToPlaylistBottomSheet
@@ -126,6 +130,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GoatubeApp(viewModel: GoatubeViewModel) {
     val context = LocalContext.current
+    val activity = context as? ComponentActivity
+    val scope = rememberCoroutineScope()
+    val googleAccount by viewModel.googleAccount.collectAsStateWithLifecycle()
     val view = LocalView.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -383,7 +390,34 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                     onSelectPlaybackSpeed = viewModel::setPlaybackSpeed,
                                     onOpenHistoryVideo = viewModel::openHistoryVideo,
                                     onUnsubscribeChannel = viewModel::unsubscribeChannel,
-                                    onClearHistory = viewModel::clearHistory
+                                    onClearHistory = viewModel::clearHistory,
+                                    accountName = googleAccount.displayName,
+                                    accountEmail = googleAccount.email,
+                                    accountPhotoUrl = googleAccount.photoUrl,
+                                    accountLoading = googleAccount.loading,
+                                    accountError = googleAccount.error,
+                                    onGoogleSignIn = {
+                                        if (activity != null) {
+                                            viewModel.setGoogleAccountLoading(true)
+                                            scope.launch {
+                                                try {
+                                                    val user = GoogleAccountAuth(activity).signIn()
+                                                    viewModel.setGoogleAccount(user.displayName, user.email, user.photoUrl?.toString())
+                                                } catch (error: Exception) {
+                                                    viewModel.setGoogleAccountError(
+                                                        when (error) {
+                                                            is GetCredentialException -> "Google sign-in cancelled or unavailable: ${error.message ?: error.type}"
+                                                            else -> error.localizedMessage ?: "Google sign-in failed."
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onGoogleSignOut = {
+                                        GoogleAccountAuth(activity ?: context as Activity).signOut()
+                                        viewModel.clearGoogleAccount()
+                                    }
                                 )
                             }
                         }
