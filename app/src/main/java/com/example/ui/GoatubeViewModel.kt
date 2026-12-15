@@ -91,6 +91,14 @@ class GoatubeViewModel(
     )
     val googleAccount: StateFlow<GoogleAccountUiState> = _googleAccount.asStateFlow()
 
+    // Short-lived YouTube OAuth token. It is intentionally kept in memory only.
+    private val _youtubeAccessToken = MutableStateFlow<String?>(null)
+    val youtubeAccessToken: StateFlow<String?> = _youtubeAccessToken.asStateFlow()
+
+    fun setYouTubeAccessToken(token: String?) {
+        _youtubeAccessToken.value = token
+    }
+
     fun setGoogleAccount(name: String?, email: String?, photoUrl: String?) {
         _googleAccount.value = GoogleAccountUiState(name, email, photoUrl)
     }
@@ -105,6 +113,7 @@ class GoatubeViewModel(
 
     fun clearGoogleAccount() {
         _googleAccount.value = GoogleAccountUiState()
+        _youtubeAccessToken.value = null
     }
 
     private val youTubeRepository = container.youTubeRepository
