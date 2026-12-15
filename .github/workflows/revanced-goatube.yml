@@ -38,6 +38,8 @@ jobs:
           APK_URL: ${{ inputs.apk_url }}
         run: |
           set -euo pipefail
+          APK_URL="${APK_URL:-https://dw23.malavida.com/dwn/21ace5ac53a3e2bd187b13f6d29c10137f15f603711f81b70db63abd1f50f0ef/com.google.android.youtube-21.50.522.apk}"
+          echo "Using supplied APK URL (URL itself is not printed)."
           mkdir -p work output
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
             --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36" \
