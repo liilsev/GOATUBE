@@ -12,6 +12,10 @@ on:
       - 'app/google-services.json'
       - '.github/workflows/android-build.yml'
 
+concurrency:
+  group: goatube-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
