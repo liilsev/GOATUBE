@@ -12,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -83,6 +84,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.model.DownloadStatus
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import com.example.auth.GoogleAccountAuth
 import com.example.ui.GoatubeViewModel
 import kotlinx.coroutines.launch
@@ -143,6 +147,24 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     val scope = rememberCoroutineScope()
+
+    val youtubeAuthorizationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let { data ->
+                try {
+                    val authorization = Identity.getAuthorizationClient(context)
+                        .getAuthorizationResultFromIntent(data)
+                    viewModel.setYouTubeAccessToken(authorization.accessToken)
+                } catch (error: Exception) {
+                    viewModel.setGoogleAccountError(
+                        error.localizedMessage ?: "YouTube account authorization failed."
+                    )
+                }
+            }
+        }
+    }
     val googleAccount by viewModel.googleAccount.collectAsStateWithLifecycle()
     val view = LocalView.current
     val navController = rememberNavController()
@@ -438,6 +460,30 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                                 try {
                                                     val user = GoogleAccountAuth(activity).signIn()
                                                     viewModel.setGoogleAccount(user.displayName, user.email, user.photoUrl?.toString())
+
+                                                    val request = AuthorizationRequest.builder()
+                                                        .setRequestedScopes(
+                                                            listOf(Scope("https://www.googleapis.com/auth/youtube.readonly"))
+                                                        )
+                                                        .build()
+                                                    Identity.getAuthorizationClient(activity)
+                                                        .authorize(request)
+                                                        .addOnSuccessListener { authorization ->
+                                                            if (authorization.hasResolution()) {
+                                                                authorization.pendingIntent?.let { pending ->
+                                                                    youtubeAuthorizationLauncher.launch(
+                                                                        IntentSenderRequest.Builder(pending.intentSender).build()
+                                                                    )
+                                                                }
+                                                            } else {
+                                                                viewModel.setYouTubeAccessToken(authorization.accessToken)
+                                                            }
+                                                        }
+                                                        .addOnFailureListener { error ->
+                                                            viewModel.setGoogleAccountError(
+                                                                "Google account connected, but YouTube access was not granted: ${error.localizedMessage ?: "authorization unavailable"}"
+                                                            )
+                                                        }
                                                 } catch (error: Exception) {
                                                     viewModel.setGoogleAccountError(
                                                         when (error) {
