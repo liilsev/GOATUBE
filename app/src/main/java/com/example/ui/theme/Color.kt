@@ -2,35 +2,37 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val ObsidianBg = Color(0xFF0F0F0F)
-val ObsidianSurface = Color(0xFF0F0F0F)
-val ObsidianSurfaceContainer = Color(0xFF212121)
-val ObsidianSurfaceHigh = Color(0xFF272727)
-val ObsidianOutline = Color(0xFF383838)
+// GOATUBE 2.0 — dark Liquid Glass palette.
+// Semi-transparent surfaces let the layered background show through.
+val ObsidianBg = Color(0xFF080B12)
+val ObsidianSurface = Color(0xB8141A26)
+val ObsidianSurfaceContainer = Color(0xC91B2432)
+val ObsidianSurfaceHigh = Color(0xD9273446)
+val ObsidianOutline = Color(0x55DCE8FF)
 
-val CrimsonPrimary = Color(0xFFFF0033)
-val CrimsonPrimaryContainer = Color(0xFF3A0E16)
-val CrimsonOnPrimaryContainer = Color(0xFFFFDADE)
+val CrimsonPrimary = Color(0xFFFF3158)
+val CrimsonPrimaryContainer = Color(0x663A1020)
+val CrimsonOnPrimaryContainer = Color(0xFFFFDCE3)
 
-val AmberSecondary = Color(0xFF3EA6FF)
-val AmberSecondaryContainer = Color(0xFF132E47)
-val AmberOnSecondaryContainer = Color(0xFFCBE6FF)
+val AmberSecondary = Color(0xFF78BFFF)
+val AmberSecondaryContainer = Color(0x55203D5B)
+val AmberOnSecondaryContainer = Color(0xFFD6ECFF)
 
-val MintTertiary = Color(0xFF3EA6FF)
-val MintTertiaryContainer = Color(0xFF132E47)
-val MintOnTertiaryContainer = Color(0xFFCBE6FF)
+val MintTertiary = Color(0xFF8DE7D0)
+val MintTertiaryContainer = Color(0x55305B56)
+val MintOnTertiaryContainer = Color(0xFFD7FFF4)
 
-val TextPrimary = Color(0xFFF1F1F1)
-val TextSecondary = Color(0xFFAAAAAA)
-val TextMuted = Color(0xFF717171)
-val ErrorRed = Color(0xFFFF4E45)
+val TextPrimary = Color(0xFFF5F7FC)
+val TextSecondary = Color(0xFFB2BDCD)
+val TextMuted = Color(0xFF8290A3)
+val ErrorRed = Color(0xFFFF6B72)
 
-// Explicit YouTube Dark Mode semantic aliases
+// Semantic aliases retained for existing YouTube UI components.
 val YtBackground = ObsidianBg
 val YtElevated = ObsidianSurfaceContainer
 val YtChip = ObsidianSurfaceHigh
-val YtDivider = Color(0xFF2C2C2C)
+val YtDivider = Color(0x33DCE8FF)
 val YtRed = CrimsonPrimary
 val YtBlue = AmberSecondary
 val YtWhitePill = TextPrimary
-val YtBlackOnWhite = Color(0xFF0F0F0F)
+val YtBlackOnWhite = Color(0xFF080B12)
