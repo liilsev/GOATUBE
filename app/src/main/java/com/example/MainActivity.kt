@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.credentials.exceptions.GetCredentialException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -85,6 +84,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.model.DownloadStatus
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.example.auth.GoogleAccountAuth
@@ -165,6 +165,55 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
             }
         }
     }
+    val googleSignInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null && activity != null) {
+            scope.launch {
+                try {
+                    val user = GoogleAccountAuth(activity).completeSignIn(result.data!!)
+                    viewModel.setGoogleAccount(
+                        user.displayName,
+                        user.email,
+                        user.photoUrl?.toString()
+                    )
+                    val request = AuthorizationRequest.builder()
+                        .setRequestedScopes(
+                            listOf(
+                                Scope("https://www.googleapis.com/auth/youtube.readonly"),
+                                Scope("https://www.googleapis.com/auth/youtube.force-ssl")
+                            )
+                        )
+                        .build()
+                    Identity.getAuthorizationClient(activity)
+                        .authorize(request)
+                        .addOnSuccessListener { authorization ->
+                            if (authorization.hasResolution()) {
+                                authorization.pendingIntent?.let { pending ->
+                                    youtubeAuthorizationLauncher.launch(
+                                        IntentSenderRequest.Builder(pending.intentSender).build()
+                                    )
+                                }
+                            } else {
+                                viewModel.setYouTubeAccessToken(authorization.accessToken)
+                            }
+                        }
+                        .addOnFailureListener { error ->
+                            viewModel.setGoogleAccountError(
+                                "Google account connected, but YouTube access was not granted: ${error.localizedMessage ?: "authorization unavailable"}"
+                            )
+                        }
+                } catch (error: Exception) {
+                    viewModel.setGoogleAccountError(
+                        "Google sign-in failed: ${error.localizedMessage ?: error.message ?: "Please try again."}"
+                    )
+                }
+            }
+        } else {
+            viewModel.setGoogleAccountLoading(false)
+        }
+    }
+
     val googleAccount by viewModel.googleAccount.collectAsStateWithLifecycle()
     val view = LocalView.current
     val navController = rememberNavController()
@@ -456,45 +505,15 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                     onGoogleSignIn = {
                                         if (activity != null) {
                                             viewModel.setGoogleAccountLoading(true)
-                                            scope.launch {
-                                                try {
-                                                    val user = GoogleAccountAuth(activity).signIn()
-                                                    viewModel.setGoogleAccount(user.displayName, user.email, user.photoUrl?.toString())
-
-                                                    val request = AuthorizationRequest.builder()
-                                                        .setRequestedScopes(
-                                                            listOf(
-                                                                Scope("https://www.googleapis.com/auth/youtube.readonly"),
-                                                                Scope("https://www.googleapis.com/auth/youtube.force-ssl")
-                                                            )
-                                                        )
-                                                        .build()
-                                                    Identity.getAuthorizationClient(activity)
-                                                        .authorize(request)
-                                                        .addOnSuccessListener { authorization ->
-                                                            if (authorization.hasResolution()) {
-                                                                authorization.pendingIntent?.let { pending ->
-                                                                    youtubeAuthorizationLauncher.launch(
-                                                                        IntentSenderRequest.Builder(pending.intentSender).build()
-                                                                    )
-                                                                }
-                                                            } else {
-                                                                viewModel.setYouTubeAccessToken(authorization.accessToken)
-                                                            }
-                                                        }
-                                                        .addOnFailureListener { error ->
-                                                            viewModel.setGoogleAccountError(
-                                                                "Google account connected, but YouTube access was not granted: ${error.localizedMessage ?: "authorization unavailable"}"
-                                                            )
-                                                        }
-                                                } catch (error: Exception) {
-                                                    viewModel.setGoogleAccountError(
-                                                        when (error) {
-                                                            is GetCredentialException -> "Google sign-in cancelled or unavailable: ${error.message ?: error.type}"
-                                                            else -> error.localizedMessage ?: "Google sign-in failed."
-                                                        }
-                                                    )
-                                                }
+                                            try {
+                                                googleSignInLauncher.launch(
+                                                    GoogleAccountAuth(activity).signInIntent()
+                                                )
+                                            } catch (error: Exception) {
+                                                viewModel.setGoogleAccountLoading(false)
+                                                viewModel.setGoogleAccountError(
+                                                    error.localizedMessage ?: "Unable to open Google account chooser."
+                                                )
                                             }
                                         }
                                     },
