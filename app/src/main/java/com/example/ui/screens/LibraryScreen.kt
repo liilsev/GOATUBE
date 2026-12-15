@@ -140,31 +140,52 @@ fun LibraryScreen(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(YtRed),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "G",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White
+                if (!accountPhotoUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = accountPhotoUrl,
+                        contentDescription = "Google account photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(56.dp).clip(CircleShape)
                     )
+                } else {
+                    Box(
+                        modifier = Modifier.size(56.dp).clip(CircleShape).background(YtRed),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = accountName?.firstOrNull()?.uppercase() ?: "G",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color.White
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "GOATUBE Library",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = TextPrimary
+                        text = accountName ?: "GOATUBE",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "@goatube · ${playlists.size} playlists · ${subscriptions.size} subscriptions",
+                        text = accountEmail ?: "Sign in to connect your Google account",
                         style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${playlists.size} playlists · ${subscriptions.size} subscriptions",
+                        style = MaterialTheme.typography.labelSmall,
                         color = TextSecondary
                     )
+                }
+                androidx.compose.material3.TextButton(
+                    onClick = if (accountEmail == null) onGoogleSignIn else onGoogleSignOut,
+                    enabled = !accountLoading
+                ) {
+                    Text(if (accountLoading) "Please wait…" else if (accountEmail == null) "Sign in" else "Sign out")
                 }
             }
         }
