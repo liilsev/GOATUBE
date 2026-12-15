@@ -197,6 +197,17 @@ fun LibraryScreen(
             }
         }
 
+        if (!accountError.isNullOrBlank()) {
+            item {
+                Text(
+                    text = accountError,
+                    color = YtRed,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
         // YouTube "History" Horizontal Shelf
         item {
             Column {
