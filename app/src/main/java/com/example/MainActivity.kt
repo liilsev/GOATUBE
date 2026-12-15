@@ -167,10 +167,13 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null && activity != null) {
+        // Inspect returned sign-in data even when Play Services reports a non-OK
+        // result; otherwise OAuth errors can be silently swallowed.
+        if (result.data != null && activity != null) {
             scope.launch {
                 try {
                     val user = GoogleAccountAuth(activity).completeSignIn(result.data!!)
+                    viewModel.setGoogleAccountLoading(false)
                     viewModel.setGoogleAccount(
                         user.displayName,
                         user.email,
@@ -210,6 +213,13 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
             }
         } else {
             viewModel.setGoogleAccountLoading(false)
+            viewModel.setGoogleAccountError(
+                if (result.resultCode == Activity.RESULT_CANCELED) {
+                    "Google sign-in was cancelled or returned no account data. Please try again."
+                } else {
+                    "Google sign-in returned no account data (result code: " + result.resultCode + ")."
+                }
+            )
         }
     }
 
