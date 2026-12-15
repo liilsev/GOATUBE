@@ -1,16 +1,12 @@
 name: Build GOATUBE ReVanced APK
 
 on:
-  push:
-    branches: [goatube-2.0-liquid-glass]
-    paths: ['.github/workflows/revanced-goatube.yml']
   workflow_dispatch:
     inputs:
       apk_url:
-        description: Direct URL to the official YouTube APK (single APK, not APKS/APKM)
+        description: Direct URL to the official YouTube 20.40.45 APK (single APK, not APKS/APKM)
         required: true
         type: string
-        default: "https://dw23.malavida.com/dwn/21ace5ac53a3e2bd187b13f6d29c10137f15f603711f81b70db63abd1f50f0ef/com.google.android.youtube-21.50.522.apk"
 
 permissions:
   contents: read
@@ -22,7 +18,7 @@ concurrency:
 jobs:
   patch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout GOATUBE build configuration
         uses: actions/checkout@v4
@@ -33,23 +29,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Download YouTube base APK
+      - name: Download YouTube 20.40.45 APK
         env:
           APK_URL: ${{ inputs.apk_url }}
         run: |
           set -euo pipefail
-          APK_URL="${APK_URL:-https://dw23.malavida.com/dwn/21ace5ac53a3e2bd187b13f6d29c10137f15f603711f81b70db63abd1f50f0ef/com.google.android.youtube-21.50.522.apk}"
-          echo "Using supplied APK URL (URL itself is not printed)."
           mkdir -p work output
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
             --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36" \
             "$APK_URL" --output work/youtube-base.apk
           test -s work/youtube-base.apk
-          file work/youtube-base.apk
-          if ! unzip -t work/youtube-base.apk >/dev/null; then
-            echo "::error::The supplied URL did not return a valid single APK. It may be expired, blocked, or an HTML page."
-            exit 1
-          fi
+          unzip -t work/youtube-base.apk >/dev/null
           echo "Downloaded APK size: $(du -h work/youtube-base.apk | cut -f1)"
 
       - name: Download official ReVanced CLI
@@ -58,6 +48,7 @@ jobs:
           curl --fail --location --retry 3 \
             https://github.com/ReVanced/revanced-cli/releases/download/v6.0.0/revanced-cli-6.0.0-all.jar \
             --output work/revanced-cli.jar
+          test -s work/revanced-cli.jar
 
       - name: Download official ReVanced patch bundle
         run: |
@@ -66,43 +57,53 @@ jobs:
             https://api.revanced.app/v5/patches.rvp \
             --output work/patches.rvp
           test -s work/patches.rvp
-          echo "Downloaded official ReVanced patch bundle: $(du -h work/patches.rvp | cut -f1)"
 
-      - name: Verify input and inspect compatible patches
+      - name: Verify base APK identity and supported patch set
         run: |
           set -euo pipefail
-          unzip -p work/youtube-base.apk AndroidManifest.xml >/dev/null
           java -jar work/revanced-cli.jar list-patches --packages --versions --options -bp work/patches.rvp | tee work/available-patches.txt
-          if ! grep -q "com.google.android.youtube" work/available-patches.txt; then
-            echo "::error::This ReVanced patch bundle does not list the YouTube package."
+          # Reject the wrong APK, beta/secondary builds, or any version other than the known compatible target.
+          aapt dump badging work/youtube-base.apk > work/base-badging.txt
+          grep -q "package: name='com.google.android.youtube'" work/base-badging.txt
+          grep -q "versionName='20.40.45'" work/base-badging.txt
+          grep -q "GmsCore support" work/available-patches.txt
+          grep -q "20.40.45" work/available-patches.txt
+
+      - name: Apply default compatible ReVanced patches
+        run: |
+          set -euo pipefail
+          # Apply the bundle's default compatible patches, including GmsCore support.
+          # Explicitly retain YouTube's normal ad experience; no ad-removal patches.
+          set -o pipefail
+          java -jar work/revanced-cli.jar patch -bp work/patches.rvp \
+            -d "Hide ads" \
+            -d "Video ads" \
+            --out output/GOATUBE-ReVanced.apk \
+            work/youtube-base.apk 2>&1 | tee work/patch.log
+          grep -F '"GmsCore support" succeeded' work/patch.log
+          if grep -E '"(Hide ads|Video ads)" succeeded' work/patch.log; then
+            echo "::error::An excluded ad-removal patch was applied."
             exit 1
           fi
+          grep -E '"[^"]+" succeeded' work/patch.log | tee work/applied-patches.txt
+          test "$(wc -l < work/applied-patches.txt)" -ge 5
 
-      - name: Apply GOATUBE baseline patch set
+      - name: Verify final APK
         run: |
           set -euo pipefail
-          # Start with the supported GmsCore integration only. No ad-removal patches are enabled.
-          java -jar work/revanced-cli.jar patch -bp work/patches.rvp \
-            --exclusive -e "GmsCore support" \
-            --out output/GOATUBE-ReVanced-unsigned.apk \
-            work/youtube-base.apk
-
-      - name: Verify patched APK
-        run: |
-          set -euo pipefail
-          test -s output/GOATUBE-ReVanced-unsigned.apk
-          unzip -t output/GOATUBE-ReVanced-unsigned.apk >/dev/null
-          sha256sum output/GOATUBE-ReVanced-unsigned.apk | tee output/SHA256SUMS.txt
-          ls -lh output/GOATUBE-ReVanced-unsigned.apk
+          test -s output/GOATUBE-ReVanced.apk
+          unzip -t output/GOATUBE-ReVanced.apk >/dev/null
+          aapt dump badging output/GOATUBE-ReVanced.apk > work/output-badging.txt
+          grep -q "package: name='app.revanced.android.youtube'" work/output-badging.txt
+          sha256sum output/GOATUBE-ReVanced.apk | tee output/SHA256SUMS.txt
+          ls -lh output/GOATUBE-ReVanced.apk
 
       - name: Upload patched GOATUBE APK
         uses: actions/upload-artifact@v4
         with:
-          name: GOATUBE-ReVanced-APK
+          name: GOATUBE-Full-ReVanced-APK
           path: |
-            output/GOATUBE-ReVanced-unsigned.apk
+            output/GOATUBE-ReVanced.apk
             output/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
-
-# Re-run after correcting the official patch bundle endpoint.
