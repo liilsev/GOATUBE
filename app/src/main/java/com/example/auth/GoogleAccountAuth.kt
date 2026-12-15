@@ -1,11 +1,11 @@
 package com.example.auth
 
 import android.app.Activity
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import android.content.Intent
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.FirebaseUser
@@ -13,26 +13,33 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+/**
+ * Uses the explicit Google account chooser Intent.
+ *
+ * Credential Manager can legitimately return NoCredentialException on devices where
+ * no eligible credential is exposed by the provider. The explicit chooser gives the
+ * user a normal account-selection flow instead of failing silently.
+ */
 class GoogleAccountAuth(private val activity: Activity) {
-    suspend fun signIn(): FirebaseUser {
-        val manager = CredentialManager.create(activity)
-        val option = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(activity.getString(com.example.R.string.default_web_client_id))
-            .setAutoSelectEnabled(false)
-            .build()
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(option)
-            .build()
-        val result = manager.getCredential(activity, request)
-        val credential = result.credential
-        if (credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            error("Google returned an unsupported sign-in credential.")
+    private fun signInOptions() = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        .requestEmail()
+        .requestIdToken(activity.getString(com.example.R.string.default_web_client_id))
+        .build()
+
+    fun signInIntent(): Intent =
+        GoogleSignIn.getClient(activity, signInOptions()).signInIntent
+
+    suspend fun completeSignIn(data: Intent): FirebaseUser {
+        val account: GoogleSignInAccount = try {
+            GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException::class.java)
+        } catch (error: ApiException) {
+            throw error
         }
-        val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
-        val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
+        val idToken = account.idToken
+            ?: throw IllegalStateException("Google did not return an ID token. Check the app's OAuth client configuration.")
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
         return suspendCancellableCoroutine { continuation ->
-            FirebaseAuth.getInstance().signInWithCredential(firebaseCredential)
+            FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener { result ->
                     val user = result.user
                     if (user != null && continuation.isActive) continuation.resume(user)
@@ -47,6 +54,7 @@ class GoogleAccountAuth(private val activity: Activity) {
     }
 
     fun signOut() {
+        GoogleSignIn.getClient(activity, signInOptions()).signOut()
         FirebaseAuth.getInstance().signOut()
     }
 }
