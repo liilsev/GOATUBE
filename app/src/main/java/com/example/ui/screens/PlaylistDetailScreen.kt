@@ -92,7 +92,7 @@ fun PlaylistDetailScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Row(
             modifier = Modifier
@@ -379,7 +379,7 @@ fun PlaylistDetailScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            containerColor = ObsidianSurfaceContainer,
+            containerColor = com.example.ui.theme.GlassSheet,
             title = { Text("Delete \"${playlist.name}\"?", color = TextPrimary) },
             text = {
                 Text(

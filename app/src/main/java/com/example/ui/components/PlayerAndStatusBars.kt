@@ -53,6 +53,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.YtDivider
 import com.example.ui.theme.YtRed
+import com.example.ui.theme.glass
 
 @Composable
 fun MiniPlayerBar(
@@ -70,7 +71,8 @@ fun MiniPlayerBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ObsidianSurfaceContainer)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .glass(androidx.compose.foundation.shape.RoundedCornerShape(22.dp), strong = true)
             .clickable(onClick = onExpand)
             .testTag("mini_player_bar")
     ) {

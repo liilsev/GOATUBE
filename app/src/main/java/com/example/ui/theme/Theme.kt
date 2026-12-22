@@ -24,13 +24,13 @@ private val GoatubeDarkColorScheme = darkColorScheme(
     onBackground = TextPrimary,
     surface = ObsidianSurface,
     onSurface = TextPrimary,
-    surfaceVariant = ObsidianSurfaceContainer,
+    surfaceVariant = GlassSheet,
     onSurfaceVariant = TextSecondary,
     surfaceContainerLowest = ObsidianBg,
     surfaceContainerLow = ObsidianSurface,
-    surfaceContainer = ObsidianSurfaceContainer,
-    surfaceContainerHigh = ObsidianSurfaceHigh,
-    surfaceContainerHighest = ObsidianSurfaceHigh,
+    surfaceContainer = GlassSheet,
+    surfaceContainerHigh = GlassSheet,
+    surfaceContainerHighest = GlassSheet,
     outline = TextMuted,
     outlineVariant = ObsidianOutline,
     error = ErrorRed,
@@ -38,11 +38,11 @@ private val GoatubeDarkColorScheme = darkColorScheme(
 )
 
 private val GoatubeShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable

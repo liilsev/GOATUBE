@@ -83,7 +83,7 @@ fun SearchScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         // Authentic YouTube pill Search Bar at top
         Row(

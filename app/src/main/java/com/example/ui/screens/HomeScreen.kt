@@ -71,7 +71,7 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         // Authentic YouTube Android Filter Chip Bar (white active pill, #272727 inactive pills)
         LazyRow(
@@ -79,7 +79,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ObsidianBg)
+                .background(androidx.compose.ui.graphics.Color.Transparent)
         ) {
             items(FeedCategory.entries) { category ->
                 val selected = category == selectedCategory

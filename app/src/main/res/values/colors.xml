@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="obsidian_bg">#0F0F0F</color>
+    <color name="obsidian_bg">#0B0A1A</color>
     <color name="obsidian_surface">#212121</color>
     <color name="crimson_primary">#FF0033</color>
     <color name="amber_accent">#3EA6FF</color>

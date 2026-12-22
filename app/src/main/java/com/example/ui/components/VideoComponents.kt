@@ -42,7 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.ui.theme.AuroraRose
+import com.example.ui.theme.AuroraViolet
+import com.example.ui.theme.glass
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +76,7 @@ fun GoatubeTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(ObsidianBg)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .height(52.dp)
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -84,8 +88,8 @@ fun GoatubeTopBar(
                 modifier = Modifier
                     .width(30.dp)
                     .height(21.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(YtRed),
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Brush.linearGradient(listOf(AuroraViolet, AuroraRose))),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -172,7 +176,8 @@ fun VideoCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ObsidianBg)
+            .padding(horizontal = if (roundedThumbnail) 0.dp else 10.dp, vertical = 6.dp)
+            .glass(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
             .testTag("video_card_${video.id}")
     ) {
@@ -260,10 +265,10 @@ fun VideoCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = if (roundedThumbnail) 4.dp else 12.dp,
+                    start = 12.dp,
                     end = 2.dp,
                     top = 12.dp,
-                    bottom = 18.dp
+                    bottom = 14.dp
                 ),
             verticalAlignment = Alignment.Top
         ) {
@@ -314,7 +319,7 @@ fun VideoCard(
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                        containerColor = ObsidianSurfaceContainer
+                        containerColor = com.example.ui.theme.GlassSheet
                     ) {
                         if (onToggleWatchLater != null) {
                             DropdownMenuItem(

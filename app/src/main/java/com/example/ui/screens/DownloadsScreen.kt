@@ -86,7 +86,7 @@ fun DownloadsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         // YouTube-style Downloads Header
         Row(
@@ -393,7 +393,7 @@ private fun AddDirectStreamDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = ObsidianSurfaceContainer,
+        containerColor = com.example.ui.theme.GlassSheet,
         title = {
             Text(
                 text = stringResource(R.string.add_stream_url),

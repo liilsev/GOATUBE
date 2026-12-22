@@ -95,6 +95,7 @@ import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.WatchScreen
 import com.example.ui.theme.CrimsonPrimary
+import com.example.ui.theme.GlassBackground
 import com.example.ui.theme.GoatubeTheme
 import com.example.ui.theme.ObsidianBg
 import com.example.ui.theme.ObsidianSurface
@@ -228,11 +229,12 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
         }
     }
 
+    GlassBackground {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
 
         Scaffold(
-            containerColor = ObsidianBg,
+            containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (!useRail && !playerDetail.isExpanded) {
@@ -252,13 +254,13 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                 .clip(RoundedCornerShape(30.dp))
                                 .background(
                                     Brush.verticalGradient(
-                                        listOf(Color(0xE62B303A), Color(0xD9161920))
+                                        listOf(Color(0x40FFFFFF), Color(0x14FFFFFF))
                                     )
                                 )
                                 .border(
                                     width = 1.dp,
                                     brush = Brush.linearGradient(
-                                        listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.05f))
+                                        listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.05f))
                                     ),
                                     shape = RoundedCornerShape(30.dp)
                                 )
@@ -282,7 +284,7 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(18.dp))
                                             .background(
-                                                if (selected) Color(0x55FF2448) else Color.Transparent
+                                                if (selected) Color(0x66FF4D8D) else Color.Transparent
                                             )
                                             .padding(horizontal = 17.dp, vertical = 5.dp)
                                     ) {
@@ -322,7 +324,7 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
             ) {
                 if (useRail && !playerDetail.isExpanded) {
                     NavigationRail(
-                        containerColor = ObsidianBg,
+                        containerColor = Color.Transparent,
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         GoatubeDestination.entries.forEach { dest ->
@@ -535,5 +537,6 @@ fun GoatubeApp(viewModel: GoatubeViewModel) {
                 onDismiss = viewModel::dismissPlaylistPicker
             )
         }
+    }
     }
 }

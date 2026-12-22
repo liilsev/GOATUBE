@@ -135,7 +135,7 @@ fun LibraryScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg),
+            .background(androidx.compose.ui.graphics.Color.Transparent),
         contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
@@ -562,7 +562,7 @@ fun LibraryScreen(
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = YtWhitePill,
                                     selectedLabelColor = YtBlackOnWhite,
-                                    containerColor = ObsidianSurfaceHigh,
+                                    containerColor = com.example.ui.theme.GlassSheet,
                                     labelColor = TextPrimary
                                 )
                             )

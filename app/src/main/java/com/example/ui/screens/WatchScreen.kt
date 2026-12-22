@@ -179,7 +179,7 @@ fun WatchScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBg)
+            .background(com.example.ui.theme.GlassBase)
             .let { if (!detailState.isFullscreen) it.statusBarsPadding() else it }
     ) {
         // Top native video viewport (16:9 edge-to-edge, pure Media3 ExoPlayer)
@@ -379,7 +379,7 @@ fun WatchScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(ObsidianBg),
+                    .background(com.example.ui.theme.GlassBase),
                 contentPadding = PaddingValues(bottom = 32.dp)
             ) {
                 if (detailState.statusMessage != null) {
